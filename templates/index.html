@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduChain | Marketplace Cripto-Educacional de Material Didático</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Link para o CSS Premium -->
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+    <!-- BOUTIQUE FLOATING HEADER -->
+    <header class="boutique-header">
+        <div class="header-inner flex items-center justify-between">
+            
+            <!-- Logo e Identidade -->
+            <div class="logo-area" id="btnLogoHome">
+                <span class="brand-logo">edu<span class="cyan-accent">chain</span></span><span class="brand-sub">.art</span>
+            </div>
+            
+            <!-- Pílula de Busca Minimalista -->
+            <div class="search-pill-wrapper flex items-center">
+                <select id="searchCategorySelect" class="search-pill-dropdown">
+                    <option value="todos">Todos</option>
+                    <option value="Literatura e Ficção">Literatura e Ficção</option>
+                    <option value="Ficção Científica e Distopia">Ficção e Distopia</option>
+                    <option value="Fantasia">Fantasia</option>
+                    <option value="Tecnologia">Tecnologia</option>
+                    <option value="Autoajuda e Produtividade">Produtividade</option>
+                    <option value="Filosofia e Religião">Filosofia</option>
+                </select>
+                <input type="text" id="searchBarInput" placeholder="Buscar título ou autor..." class="search-pill-input">
+                <button id="btnSearchSubmit" class="search-pill-submit">
+                    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </button>
+            </div>
+            
+            <!-- Wallet Privy & Biblioteca -->
+            <div class="header-actions flex items-center">
+                
+                <!-- LOGIN / CARTEIRA INVISÍVEL -->
+                <div class="login-box-header" id="loginArea">
+                    <div class="flex items-center space-x-2">
+                        <input type="email" id="userEmail" placeholder="Entrar com e-mail..." class="login-header-input">
+                        <button id="btnConnect" class="btn-connect-header">Conectar</button>
+                    </div>
+                </div>
+                
+                <!-- Carteira Ativa (Visível se logado) -->
+                <div class="wallet-box-header hidden" id="walletArea">
+                    <div class="flex items-center space-x-3">
+                        <div class="user-info-pill">
+                            <span class="username" id="currentUserEmail">leitor@email.com</span>
+                            <span class="address">ID: <code id="walletAddress">0x00...00</code></span>
+                        </div>
+                        <div class="balance-pill flex flex-col items-end" style="border-radius: 8px; padding: 4px 12px; background: rgba(138, 186, 186, 0.08); border: 1px solid rgba(138, 186, 186, 0.2);">
+                            <span class="val" id="walletBalance" style="line-height:1.2; font-size:0.85rem; font-weight:700; color:var(--accent-cyan);">R$ 100,00</span>
+                            <span class="text-xxs text-slate-400 font-mono" id="walletPendingBalance" style="font-size:0.6rem; margin-top:1px;">Pendente: R$ 0,00</span>
+                        </div>
+                        <button id="btnOpenAddFunds" class="btn-icon-action recarga" title="Adicionar Saldo">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 12px; height: 12px;"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </button>
+                        <button id="btnLogout" class="btn-icon-action sair" title="Sair da Conta">✕</button>
+                    </div>
+                </div>
+                
+                <!-- Biblioteca (Coleção NFT) -->
+                <div class="library-cart-pill flex items-center" id="btnMyLibraryNav">
+                    <span class="lib-icon flex items-center">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 16px; height: 16px; color: var(--accent-cyan);"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </span>
+                    <span class="lib-count-badge" id="myBooksCount">0</span>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- LINKS DE NAVEGAÇÃO RAPIDA (MINIMAL SUB-BAR) -->
+        <nav class="boutique-nav flex items-center justify-between">
+            <div class="flex items-center space-x-6">
+                <button class="nav-btn active-nav-btn" id="navAll">Ver Acervo Completo</button>
+                <button class="nav-btn" id="navPrimary">Loja dos Autores (Novos)</button>
+                <button class="nav-btn" id="navSecondary">Mercado de Usados (Secundário)</button>
+                <button class="nav-btn" id="navMyCollection">Minha Galeria NFT</button>
+                <button class="nav-btn" id="navPublish">Publicar Nova Obra</button>
+            </div>
+            <div class="nav-stats text-xxs text-[#8ababa]/70 font-mono">
+                <span>[ Smart Contract Divisão 90/10 e Royalties Ativos ]</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="boutique-container">
+        
+        <!-- Coleção Destaque / Banner Galeria -->
+        <div class="gallery-featured-banner flex items-center justify-between">
+            <div class="banner-content">
+                <span class="tag-banner">Exposição Cripto-Literária</span>
+                <h2>Moda Circular de E-Books via Smart Contracts</h2>
+                <p>Propriedade digital escassa de verdade. Leia suas mídias e revenda-as livremente. Os autores originais recebem 10% de royalties perpétuos em cada transação de mercado secundário de forma atômica e imediata.</p>
+            </div>
+            <div class="banner-graphics">
+                <div class="cyber-shield-badge">
+                    <span class="shield-icon">✦</span>
+                    <span class="shield-text">SECURE SHA-256</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="boutique-layout">
+            
+            <!-- SIDEBAR ESQUERDA (PAINEL DE CONTROLE DE FILTROS) -->
+            <aside class="control-deck-sidebar">
+                
+                <!-- Categorias / Temas como Botões Geométricos Planos -->
+                <div class="deck-section">
+                    <div class="section-title flex items-center">
+                        <span class="deck-icon flex items-center">
+                            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width: 12px; height: 12px; color: var(--accent-cyan);"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </span>
+                        <h4>DEPARTAMENTOS</h4>
+                    </div>
+                    <div class="cyber-btn-grid" id="categoryFilterList">
+                        <button class="cyber-btn-pill active-pill" data-category="todos">Qualquer Matéria</button>
+                    </div>
+                </div>
+                
+                <!-- Tipo de Mídia (Custom CSS Toggle Switches) -->
+                <div class="deck-section">
+                    <div class="section-title flex items-center">
+                        <span class="deck-icon flex items-center">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 12px; height: 12px; color: var(--accent-cyan);"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </span>
+                        <h4>CONTRATOS E MÍDIAS</h4>
+                    </div>
+                    <div class="switches-wrapper flex flex-col space-y-3">
+                        <div class="custom-toggle-row flex items-center justify-between">
+                            <span class="toggle-label">Edições Originais (Autores)</span>
+                            <label class="switch">
+                                <input type="checkbox" id="chkNewBooks" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="custom-toggle-row flex items-center justify-between">
+                            <span class="toggle-label">Edições Usadas (Leitores)</span>
+                            <label class="switch">
+                                <input type="checkbox" id="chkUsedBooks" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Preços Geométricos Estilo Terminal -->
+                <div class="deck-section">
+                    <div class="section-title flex items-center">
+                        <span class="deck-icon flex items-center">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 12px; height: 12px; color: var(--accent-cyan);"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M12 16c1.25 0 2.5-1 2.5-2.5S13 11 12 11"></path></svg>
+                        </span>
+                        <h4>FAIXA DE PREÇO</h4>
+                    </div>
+                    <div class="price-tactical-grid" id="priceFilterList">
+                        <button class="price-btn active-price-btn" data-price-max="999">Todos</button>
+                        <button class="price-btn" data-price-max="20">Até R$ 20</button>
+                        <button class="price-btn" data-price-max="35">De R$ 20 a 35</button>
+                    </div>
+                </div>
+                
+                <!-- Avaliação em Estrelas Minimalista -->
+                <div class="deck-section">
+                    <div class="section-title">
+                        <span class="deck-icon">★</span>
+                        <h4>AVALIAÇÃO MÍNIMA</h4>
+                    </div>
+                    <div class="stars-tactical-list" id="starFilterList">
+                        <button class="star-filter-btn" data-stars="4">
+                            <span class="stars-cyan">★★★★☆</span> <span class="text-xxs text-slate-500">e acima</span>
+                        </button>
+                        <button class="star-filter-btn" data-stars="3">
+                            <span class="stars-cyan">★★★☆☆</span> <span class="text-xxs text-slate-500">e acima</span>
+                        </button>
+                        <button class="star-filter-btn" data-stars="5">
+                            <span class="stars-cyan">★★★★★</span> <span class="text-xxs text-slate-500">Apenas 5</span>
+                        </button>
+                    </div>
+                </div>
+                
+            </aside>
+            
+            <!-- CATALOG DE EXPOSIÇÃO -->
+            <main class="gallery-main-catalog">
+                
+                <div class="catalog-status-bar flex justify-between items-center">
+                    <div>
+                        <span class="status-msg" id="catalogResultsCount">Inicializando galeria digital...</span>
+                    </div>
+                    
+                    <div class="sort-widget flex items-center space-x-2">
+                        <span class="text-xxs text-slate-500">ORDENAÇÃO</span>
+                        <select id="sortSelect" class="boutique-select">
+                            <option value="featured">Em Destaque</option>
+                            <option value="price-asc">Preço: Menor para Maior</option>
+                            <option value="price-desc">Preço: Maior para Menor</option>
+                            <option value="rating">Avaliações</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- GRID DE EXPOSIÇÃO DE LIVROS -->
+                <div class="boutique-products-grid" id="catalogContainer">
+                    <!-- Gerado dinamicamente via app.js -->
+                </div>
+                
+                <!-- PAINEL DE PUBLICAÇÃO DO PROFESSOR -->
+                <section class="section-card glass-panel mt-6 hidden" id="publishSection">
+                    <div class="section-header flex justify-between items-center border-b border-white/5 pb-3 mb-4">
+                        <h2 class="text-base font-bold text-white font-fancy flex items-center gap-2">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 18px; height: 18px; color: var(--accent-cyan);"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            <span>Portal do Professor (Emissão de Material Didático)</span>
+                        </h2>
+                        <button class="amazon-btn-secondary" style="max-width: 150px;" onclick="closePublishSection()">Fechar</button>
+                    </div>
+                    
+                    <!-- CARD DE VERIFICAÇÃO DO PROFESSOR (KYC) -->
+                    <div class="glass-panel mt-4 p-4 border border-white/5 bg-black rounded-xl" id="teacherKycCard" style="max-width: 600px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: space-between;">
+                        <div class="flex items-center gap-3">
+                            <div class="educator-avatar" id="kycAvatarBadge" style="width: 32px; height: 32px; font-size:0.75rem; border: 2px solid var(--accent-cyan); box-shadow:0 0 10px rgba(138,186,186,0.3); border-radius:50%; background:var(--input-bg); color:var(--accent-cyan); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700;">--</div>
+                            <div>
+                                <h4 class="text-xs font-bold text-white flex items-center gap-1">
+                                    <span>Status da Conta Docente:</span>
+                                    <span id="kycStatusLabel" class="text-red-400">Não Verificada</span>
+                                </h4>
+                                <p class="text-xxs text-slate-400 mt-0.5" style="font-size:0.65rem;">Faça a auditoria acadêmica e biométrica para emitir materiais com selo de prestígio e prestação segura.</p>
+                            </div>
+                        </div>
+                        <button class="amazon-btn-primary" id="btnStartKyc" style="max-width: 160px; margin-top: 0; font-size: 0.72rem; padding: 6px 12px;">Verificar Identidade ✦</button>
+                    </div>
+                    
+                    <p class="section-desc">Publique seu material didático digital (Apostila, Exercícios ou Videoaula) como um NFT exclusivo. Qualquer revenda futura realizada entre alunos destinará automaticamente 10% do valor (Royalties Docentes) para a sua conta de forma atômica.</p>
+                    
+                    <form id="publishForm" class="flex flex-col space-y-4" onsubmit="return false;" style="max-width: 600px; margin: 0 auto; background: #0a0a0a; padding: 25px; border-radius: 16px; border: 1px solid #262626;">
+                        <div class="input-group">
+                            <label for="pubTitle">Título do Material Didático / Apostila</label>
+                            <input type="text" id="pubTitle" placeholder="Ex: Física para o ENEM - Eletricidade Dinâmica" required>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="input-group">
+                                <label for="pubPrice">Preço de Lançamento (R$)</label>
+                                <input type="number" step="0.01" id="pubPrice" placeholder="29.90" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="pubMaterialType">Tipo de Material</label>
+                                <select id="pubMaterialType" class="boutique-select py-2">
+                                    <option value="Apostila PDF">Apostila PDF</option>
+                                    <option value="Videoaula Pack">Videoaula Pack</option>
+                                    <option value="Mentoria VIP">Mentoria VIP</option>
+                                    <option value="Simulados & Provas">Simulados & Provas</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="input-group">
+                                <label for="pubEducatorName">Seu Nome / Marca (Ex: Prof. Renato)</label>
+                                <input type="text" id="pubEducatorName" placeholder="Ex: Prof. Renato" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="pubEducatorBio">Mini-Bio / Instituição (Ex: Mestre USP)</label>
+                                <input type="text" id="pubEducatorBio" placeholder="Ex: Mestre USP & Ex-Poliedro" required>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="pubCategory">Disciplina / Categoria (Digite qualquer nova disciplina!)</label>
+                            <input type="text" id="pubCategory" placeholder="Ex: Física e Matemática" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="pubDescription">Descrição Comercial Curta</label>
+                            <input type="text" id="pubDescription" placeholder="Apostila completa de exercícios resolvidos com resoluções comentadas..." required>
+                        </div>
+                        
+                        <!-- UPLOAD COM IMPRESSÃO DIGITAL (ANTI-PLÁGIO HASHING) -->
+                        <div class="input-group">
+                            <label>Upload do Material Didático (Simulador de Integridade e Direitos Autorais)</label>
+                            <div class="file-drag-zone flex flex-col items-center justify-center p-5 border border-dashed border-white/10 rounded-lg bg-black hover:border-accent-cyan cursor-pointer transition-all" id="fileDragZone" style="border: 1px dashed rgba(255,255,255,0.15); padding:20px; border-radius:8px; background:#000000; text-align:center; transition:all 0.2s;">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 24px; height: 24px; color: var(--accent-cyan); margin-bottom: 8px; display:inline-block;"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                                <p class="text-xs text-slate-400" id="fileDragText" style="font-size:0.75rem; margin-top:2px;">Clique para selecionar ou arraste o PDF/Vídeo de estudos aqui</p>
+                                <div class="text-xxs font-mono text-accent-cyan mt-1 hidden" id="fileHashBadge" style="font-size:0.65rem; margin-top:6px; background:rgba(138,186,186,0.05); padding:4px 8px; border-radius:4px; border:1px solid rgba(138,186,186,0.15); display:inline-block; font-family:var(--font-mono); color:var(--accent-cyan);">
+                                    Impressão Digital Criptográfica (SHA-256): <code id="fileGeneratedHash" style="color:var(--text-color);">0x00...</code>
+                                </div>
+                            </div>
+                            <input type="hidden" id="pubFileHash">
+                        </div>
+
+                        <button type="button" id="btnPublish" class="amazon-btn-primary w-full py-3 flex items-center justify-center gap-2">
+                            <span>Emitir Material na Blockchain</span>
+                            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        </button>
+                    </form>
+                </section>
+                
+                <!-- PAINEL MINHA BIBLIOTECA (GALERIA PRIVADA) -->
+                <section class="section-card glass-panel mt-6 hidden" id="myLibrarySection">
+                    <div class="section-header flex justify-between items-center border-b border-white/5 pb-3 mb-4">
+                        <h2 class="text-base font-bold text-white font-fancy flex items-center gap-2">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 18px; height: 18px; color: var(--accent-cyan);"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                            <span>Minha Galeria Privada (Mídias de sua Posse)</span>
+                        </h2>
+                        <button class="amazon-btn-secondary" style="max-width: 150px;" onclick="closeLibrarySection()">Voltar</button>
+                    </div>
+                    <p class="section-desc">Essas mídias digitais pertencem a você de forma imutável. Leia seu conteúdo digital ou revenda legítimamente no mercado secundário.</p>
+                    
+                    <div class="my-books-grid" id="myLibraryContainer">
+                        <!-- Conteúdo gerado dinamicamente -->
+                    </div>
+                </section>
+                
+            </main>
+        </div>
+    </div>
+
+    <!-- FLOATING LEDGER AUDITOR DRAWER (LEDGER DO TERMINAL) -->
+    <div class="floating-ledger-drawer closed" id="ledgerDrawer">
+        <div class="drawer-header flex justify-between items-center" id="drawerHeaderToggle">
+            <div class="flex items-center space-x-2">
+                <span class="ledger-dot">●</span>
+                <span class="drawer-title">Auditor Criptográfico da Blockchain (Ledger Ativo)</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="ledger-index-badge" id="ledgerTotalBlocks">9 Blocos</span>
+                <button class="btn-drawer-toggle" id="btnDrawerMinimize">▲ Expandir</button>
+            </div>
+        </div>
+        <div class="drawer-body">
+            <div class="console-output" id="consoleOutput">
+                <!-- Blocos do Ledger injetados aqui -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CHECKOUT (ESTILO CHECKOUT PREMIUM GLASS) -->
+    <div class="modal-overlay hidden" id="checkoutModal">
+        <div class="modal-card glass-panel amazon-modal">
+            <div class="modal-header flex justify-between items-center border-b border-white/5 pb-3">
+                <h3 class="font-fancy flex items-center gap-2">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 18px; height: 18px; color: var(--accent-cyan);"><rect x="3" y="5" width="18" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round"></rect><line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round" stroke-linejoin="round"></line></svg>
+                    <span>Finalizar Aquisição de Certificado</span>
+                </h3>
+                <button class="btn-close" id="btnCloseCheckout">✕</button>
+            </div>
+            
+            <div class="modal-body flex flex-col space-y-4 pt-3">
+                <div class="item-summary flex items-center justify-between p-3 rounded-lg bg-black border border-white/5">
+                    <div class="flex items-center space-x-3">
+                        <div class="mini-cover-placeholder" id="checkoutMiniCover">
+                            <!-- Injetado por JS -->
+                        </div>
+                        <div>
+                            <h4 id="checkoutBookTitle" class="font-fancy text-white text-sm font-bold">Livro Exemplo</h4>
+                            <p class="text-xs text-slate-400 mt-0.5" id="checkoutBookAuthor">Autor: machado@email.com</p>
+                            <span class="badge-checkout-media" id="checkoutBookType">NFT Digital Autêntico</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-lg font-bold text-white" id="checkoutBookPrice">R$ 30,00</span>
+                    </div>
+                </div>
+                
+                <!-- Seleção de Meio de Pagamento -->
+                <div class="payment-selector flex flex-col space-y-2">
+                    <label class="text-xs text-slate-400 font-bold uppercase tracking-wide">Escolha a Liquidação de Pagamento</label>
+                    
+                    <div class="payment-options grid grid-cols-3 gap-2">
+                        <button class="payment-btn active-payment-btn" data-method="pix">
+                            <span class="icon flex items-center">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><rect x="7" y="2" width="10" height="20" rx="2" stroke-linecap="round" stroke-linejoin="round"></rect><line x1="12" y1="18" x2="12.01" y2="18" stroke-linecap="round" stroke-linejoin="round"></line></svg>
+                            </span>
+                            <span class="label">PIX</span>
+                        </button>
+                        <button class="payment-btn" data-method="card">
+                            <span class="icon flex items-center">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><rect x="3" y="5" width="18" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round"></rect><line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round" stroke-linejoin="round"></line></svg>
+                            </span>
+                            <span class="label">Cartão</span>
+                        </button>
+                        <button class="payment-btn" data-method="crypto">
+                            <span class="icon flex items-center">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m-2-2a2 2 0 00-2 2m2-2a2 2 0 002 2m0 0v6a3 3 0 01-3 3h-3a3 3 0 01-3-3V9a3 3 0 013-3h3"></path></svg>
+                            </span>
+                            <span class="label">Saldo BRL</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Área Dinâmica de Checkout -->
+                <!-- PIX/CARD SIMULATOR -->
+                <div class="checkout-display flex flex-col items-center justify-center p-4 rounded-xl" id="traditionalCheckoutArea">
+                    <div class="pix-qr-box flex flex-col items-center space-y-3" id="pixArea">
+                        <div class="qr-code-placeholder">
+                            <!-- QR CODE MOCK -->
+                            <svg class="w-28 h-28 text-black" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <rect x="5" y="5" width="90" height="90" rx="4" stroke-dasharray="3 3" />
+                                <rect x="25" y="25" width="50" height="50" fill="currentColor" fill-opacity="0.05" />
+                                <path d="M15 15h15v15H15zM70 15h15v15H70zM15 70h15v15H15z" fill="currentColor" />
+                                <path d="M40 40h20v20H40z" stroke-dasharray="2 1" />
+                            </svg>
+                        </div>
+                        <p class="text-xs text-center text-slate-400 max-w-xs">
+                            Faça o pagamento do PIX simulado acima para disparar a execução atômica do Smart Contract.
+                        </p>
+                    </div>
+                    
+                    <div class="card-inputs-mock w-full hidden" id="cardArea">
+                        <div class="flex flex-col space-y-3">
+                            <div class="input-group">
+                                <label class="text-xxs">Cartão de Crédito Simulado</label>
+                                <input type="text" placeholder="4000 1234 5678 9010" disabled value="•••• •••• •••• 4242">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="input-group">
+                                    <label class="text-xxs">Validade</label>
+                                    <input type="text" placeholder="12/29" disabled value="12/29">
+                                </div>
+                                <div class="input-group">
+                                    <label class="text-xxs">CVV</label>
+                                    <input type="text" placeholder="123" disabled value="•••">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CRYPTO BALANCE WALLET SIMULATOR -->
+                <div class="checkout-display flex flex-col p-4 rounded-xl hidden" id="cryptoCheckoutArea">
+                    <div class="flex justify-between items-center w-full pb-2 border-b border-white/5">
+                        <span class="text-xs text-slate-400">Saldo da sua Carteira Digital</span>
+                        <span class="font-bold text-white" id="checkoutWalletBalance">R$ 100,00</span>
+                    </div>
+                    <div class="flex justify-between items-center w-full pt-2">
+                        <span class="text-xs text-slate-400">Deduzir da Conta</span>
+                        <span class="font-bold text-red-500" id="checkoutWalletCost">- R$ 30,00</span>
+                    </div>
+                </div>
+
+                <!-- Div de Processamento Animada -->
+                <div class="checkout-processing-anim hidden flex flex-col items-center justify-center p-6 text-center" id="processingLoader">
+                    <div class="loader-circle"></div>
+                    <h4 class="text-sm font-bold text-white mt-4">Autorizando Liquidação Híbrida...</h4>
+                    <p class="text-xs text-slate-400 mt-1">Minerando bloco e transferindo posse na blockchain...</p>
+                </div>
+
+                <!-- Botão de Confirmação -->
+                <button id="btnConfirmPurchase" class="amazon-btn-primary w-full py-3.5 text-base font-bold shadow-sm flex items-center justify-center gap-2">
+                    <span>Confirmar e Liquidar Obra</span>
+                    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.472 3.472 0 013.069 3.069 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.472 3.472 0 01-3.069 3.069 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.472 3.472 0 013.069-3.069z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ADICIONAR FUNDOS -->
+    <div class="modal-overlay hidden" id="fundsModal">
+        <div class="modal-card glass-panel" style="max-width: 400px; background: #0a0a0a; border: 1px solid #262626;">
+            <div class="modal-header flex justify-between items-center border-b border-white/5 pb-2">
+                <h3 class="text-base font-bold text-white font-fancy flex items-center gap-2">
+                    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width: 16px; height: 16px; color: var(--accent-cyan);"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <span>Recarregar Saldo</span>
+                </h3>
+                <button class="btn-close" id="btnCloseFunds">✕</button>
+            </div>
+            <div class="modal-body flex flex-col space-y-4 pt-3">
+                <div class="input-group">
+                    <label for="fundAmount" class="text-xs text-slate-400 font-bold">Valor da Recarga Simulada (R$)</label>
+                    <input type="number" id="fundAmount" placeholder="50.00" value="50.00" min="5" required>
+                </div>
+                <div class="payment-options grid grid-cols-2 gap-3">
+                    <button class="payment-btn active-payment-btn" id="btnFundsPix" onclick="setFundsMethod('pix')">
+                        <span class="icon flex items-center">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><rect x="7" y="2" width="10" height="20" rx="2" stroke-linecap="round" stroke-linejoin="round"></rect><line x1="12" y1="18" x2="12.01" y2="18" stroke-linecap="round" stroke-linejoin="round"></line></svg>
+                        </span>
+                        <span class="label">PIX</span>
+                    </button>
+                    <button class="payment-btn" id="btnFundsCard" onclick="setFundsMethod('card')">
+                        <span class="icon flex items-center">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><rect x="3" y="5" width="18" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round"></rect><line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round" stroke-linejoin="round"></line></svg>
+                        </span>
+                        <span class="label">Cartão</span>
+                    </button>
+                </div>
+                <button id="btnConfirmFunds" class="amazon-btn-primary w-full py-2.5">Confirmar Recarga Simulada</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="amazon-footer mt-12 flex justify-between items-center text-xs">
+        <p>EduChain.art © 2026 - Galeria Digital e Mercado Circular Regulado por Smart Contracts</p>
+        <div class="flex space-x-4">
+            <span>Privacidade Silenciosa Privy</span>
+            <span>Contratos Auditados SHA-256</span>
+            <span>Split Atômico 90/10</span>
+        </div>
+    </footer>
+
+    <!-- Script de Integração -->
+    <script src="/static/app.js"></script>
+
+    <!-- MODAL DE SCANNER BIOMÉTRICO (KYC DOCENTE) -->
+    <div class="modal-overlay hidden" id="kycModal">
+        <div class="modal-card glass-panel" style="max-width: 420px; background: #0a0a0a; border: 1px solid #262626; text-align: center;">
+            <div class="modal-header flex justify-between items-center border-b border-white/5 pb-2">
+                <h3 class="text-base font-bold text-white font-fancy flex items-center gap-2">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width: 16px; height: 16px; color: var(--accent-cyan);"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    <span>Auditoria de Identidade Acadêmica</span>
+                </h3>
+                <button class="btn-close" id="btnCloseKyc">✕</button>
+            </div>
+            
+            <div class="modal-body flex flex-col items-center py-6 space-y-5">
+                <!-- Círculo de Varredura Facial -->
+                <div class="facial-scanner-wrapper relative flex items-center justify-center" id="facialScannerArea" style="width: 140px; height: 140px; border-radius: 50%; border: 2px dashed rgba(138,186,186,0.3); overflow: hidden; background: #171717; position:relative;">
+                    <div class="scanner-laser" id="scannerLaser" style="position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); opacity: 0; transition: opacity 0.2s;"></div>
+                    <div class="facial-profile-placeholder" id="facialProfile" style="font-size: 3.5rem; filter: grayscale(1); opacity: 0.25; transition: all 0.3s; line-height: 140px;">👤</div>
+                </div>
+                
+                <div class="scanner-text-deck" style="width:100%;">
+                    <h4 class="text-sm font-bold text-white" id="scannerTitle">Aguardando Início</h4>
+                    <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto" id="scannerDesc" style="font-size:0.72rem; line-height:1.4;">A verificação biométrica utiliza varreduras faciais contra registros acadêmicos para blindar o marketplace contra fraudes.</p>
+                </div>
+                
+                <!-- Progresso / Loading -->
+                <div class="w-full bg-[#171717] h-1.5 rounded-full overflow-hidden hidden" id="scannerProgressArea" style="height:6px; border-radius:10px; background:#171717; width:100%; overflow:hidden;">
+                    <div class="bg-accent-cyan h-full transition-all duration-300" id="scannerProgressBar" style="width: 0%; height:100%; background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan);"></div>
+                </div>
+                
+                <button class="amazon-btn-primary w-full py-3" id="btnRunScanner" style="margin-top:10px;">Iniciar Varredura Biométrica ✦</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
